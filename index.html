@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.anthropic.com https://api.github.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>AI Job Assistant · Settings</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.anthropic.com https://api.github.com https://generativelanguage.googleapis.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>AI Job Assistant</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
@@ -15,41 +15,82 @@
     --accent:#b8421f; --ok:#2f6b3f; --bad:#a3231a; --card:#fbf7ec;
   }
   *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
   body{
     margin:0; min-height:100vh; color:var(--ink);
     font:16px/1.55 "IBM Plex Sans",sans-serif;
     background:
       radial-gradient(1200px 500px at 85% -10%, #ead9b5 0%, transparent 60%),
       var(--paper);
-    display:flex; justify-content:center; padding:56px 20px;
   }
-  main{width:100%; max-width:620px; animation:rise .6s ease both}
+  a{color:var(--accent)}
+  .wrap{max-width:980px; margin:0 auto; padding:0 22px}
+
+  /* header */
+  header{display:flex; align-items:center; justify-content:space-between; padding:22px 0}
+  .brand{font:500 13px "IBM Plex Mono",monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--accent)}
+  nav{display:flex; gap:10px; align-items:center}
+  nav a.link{font:500 13px "IBM Plex Mono",monospace; color:var(--ink); text-decoration:none; padding:8px 10px}
+  nav a.link:hover{color:var(--accent)}
+
+  /* buttons */
+  button, .btn{
+    font:500 14px "IBM Plex Mono",monospace; padding:11px 16px; cursor:pointer;
+    border:1px solid var(--ink); border-radius:2px; background:transparent; color:var(--ink);
+    transition:transform .08s, background .15s; text-decoration:none; display:inline-block;
+  }
+  button:hover, .btn:hover{background:#ece2c8}
+  button:active, .btn:active{transform:translateY(1px)}
+  button.primary, .btn.primary{background:var(--ink); color:var(--paper)}
+  button.primary:hover, .btn.primary:hover{background:var(--accent); border-color:var(--accent)}
+
+  /* hero */
+  .hero{padding:44px 0 30px; animation:rise .6s ease both}
   @keyframes rise{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
   .eyebrow{font:500 12px "IBM Plex Mono",monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--accent)}
-  h1{font:700 42px/1.1 "Fraunces",serif; margin:10px 0 8px; letter-spacing:-.01em}
-  .lede{color:var(--muted); margin:0 0 28px}
-  .card{background:var(--card); border:1px solid var(--rule); border-radius:4px; padding:26px; box-shadow:6px 6px 0 var(--rule)}
+  h1{font:700 clamp(36px,6vw,60px)/1.05 "Fraunces",serif; margin:12px 0 14px; letter-spacing:-.015em; max-width:14em}
+  .lede{color:var(--muted); font-size:18px; max-width:40em; margin:0 0 24px}
+  .cta{display:flex; gap:10px; flex-wrap:wrap}
+
+  /* provider chips */
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:22px; align-items:center}
+  .chips span.lab{font:500 12px "IBM Plex Mono",monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-right:4px}
+  .chip{font:500 12px "IBM Plex Mono",monospace; padding:4px 10px; border:1px solid var(--rule); border-radius:20px; color:var(--muted); background:var(--card)}
+  .chip.on{color:var(--ok); border-color:var(--ok)}
+
+  /* workflow */
+  h2.sec{font:700 26px "Fraunces",serif; margin:46px 0 6px}
+  .sub{color:var(--muted); margin:0 0 20px}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px}
+  .step{background:var(--card); border:1px solid var(--rule); border-radius:4px; padding:20px; box-shadow:5px 5px 0 var(--rule); animation:rise .6s ease both}
+  .step:nth-child(2){animation-delay:.05s}.step:nth-child(3){animation-delay:.1s}
+  .step:nth-child(4){animation-delay:.15s}.step:nth-child(5){animation-delay:.2s}.step:nth-child(6){animation-delay:.25s}
+  .step .n{font:500 12px "IBM Plex Mono",monospace; color:var(--accent); letter-spacing:.1em}
+  .step code{display:block; font:500 18px "IBM Plex Mono",monospace; margin:6px 0 6px}
+  .step p{margin:0; color:var(--muted); font-size:15px}
+  .note2{margin-top:22px; font-size:14px; color:var(--muted)}
+
+  footer{margin:56px 0 40px; padding-top:18px; border-top:1px dashed var(--rule); font-size:13.5px; color:var(--muted)}
+
+  /* settings modal */
+  .overlay{position:fixed; inset:0; background:#1d1b1699; display:flex; align-items:flex-start; justify-content:center; padding:48px 16px; overflow:auto; z-index:10}
+  .overlay[hidden]{display:none}
+  .modal{width:100%; max-width:620px; background:var(--card); border:1px solid var(--rule); border-radius:4px; padding:26px; box-shadow:6px 6px 0 var(--rule); animation:rise .3s ease both}
+  .mhead{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px}
+  .mhead h2{font:700 30px "Fraunces",serif; margin:0}
+  .x{padding:6px 11px}
+  .lede2{color:var(--muted); margin:0 0 22px}
   label{display:block; font:500 12px "IBM Plex Mono",monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0 0 6px}
   .field{margin-bottom:20px}
   select,input{
     width:100%; padding:11px 12px; font:400 15px "IBM Plex Mono",monospace; color:var(--ink);
     background:#fff; border:1px solid var(--ink); border-radius:2px; outline:none;
   }
-  select:focus,input:focus{box-shadow:0 0 0 3px #b8421f33; border-color:var(--accent)}
+  select:focus,input:focus,button:focus-visible,.btn:focus-visible,a:focus-visible{box-shadow:0 0 0 3px #b8421f33; border-color:var(--accent); outline:none}
   .row{display:flex; gap:8px}
   .row input{flex:1}
-  button{
-    font:500 14px "IBM Plex Mono",monospace; padding:11px 16px; cursor:pointer;
-    border:1px solid var(--ink); border-radius:2px; background:transparent; color:var(--ink);
-    transition:transform .08s, background .15s;
-  }
-  button:hover{background:#ece2c8}
-  button:active{transform:translateY(1px)}
-  button.primary{background:var(--ink); color:var(--paper)}
-  button.primary:hover{background:var(--accent); border-color:var(--accent)}
   .actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:4px}
   .hint{font-size:14px; color:var(--muted); margin:8px 0 0}
-  .hint a{color:var(--accent)}
   #status{min-height:22px; margin-top:16px; font:500 13px "IBM Plex Mono",monospace}
   #status.ok{color:var(--ok)} #status.bad{color:var(--bad)}
   .badge{display:inline-block; font:500 11px "IBM Plex Mono",monospace; padding:2px 8px; border:1px solid var(--rule); border-radius:20px; color:var(--muted); margin-left:8px; vertical-align:middle}
@@ -59,12 +100,56 @@
 </style>
 </head>
 <body>
-<main>
-  <div class="eyebrow">AI Job Assistant</div>
-  <h1>Settings</h1>
-  <p class="lede">Bring your own token. It stays in this browser and is never sent to our servers, because there are none.</p>
+<div class="wrap">
+  <header>
+    <div class="brand">AI Job Assistant</div>
+    <nav>
+      <a class="link" href="#workflow">Workflow</a>
+      <a class="link" href="https://github.com/GaneshTadi/AI-Job-Assistant" target="_blank" rel="noopener noreferrer">Repository</a>
+      <button type="button" id="openSettings" aria-haspopup="dialog">Settings</button>
+    </nav>
+  </header>
 
-  <section class="card">
+  <section class="hero">
+    <div class="eyebrow">Built on Claude Code</div>
+    <h1>The job search that runs on your machine.</h1>
+    <p class="lede">An AI-powered job application framework. Fill in your profile, and let the assistant evaluate job postings, tailor your CV, write cover letters and prepare you for interviews.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/GaneshTadi/AI-Job-Assistant/blob/master/SETUP.md" target="_blank" rel="noopener noreferrer">Setup guide</a>
+      <a class="btn" href="https://github.com/GaneshTadi/AI-Job-Assistant#readme" target="_blank" rel="noopener noreferrer">Read the README</a>
+    </div>
+    <div class="chips" id="chips" aria-label="Saved keys"></div>
+  </section>
+
+  <section id="workflow">
+    <h2 class="sec">Six commands, start to finish</h2>
+    <p class="sub">From an empty profile to a tracked result.</p>
+    <div class="grid">
+      <article class="step"><span class="n">01</span><code>/setup</code><p>Builds your profile.</p></article>
+      <article class="step"><span class="n">02</span><code>/scrape</code><p>Finds new postings.</p></article>
+      <article class="step"><span class="n">03</span><code>/rank</code><p>Shortlists the fits.</p></article>
+      <article class="step"><span class="n">04</span><code>/apply</code><p>Tailors a CV and cover letter. It drafts only and never submits.</p></article>
+      <article class="step"><span class="n">05</span><code>/interview</code><p>Preps every round.</p></article>
+      <article class="step"><span class="n">06</span><code>/outcome</code><p>Tracks each result.</p></article>
+    </div>
+    <p class="note2">The commands run inside Claude Code on your own computer. Keys you save under Settings stay in this browser only.</p>
+  </section>
+
+  <footer>
+    Open-source framework, MIT licensed. Based on
+    <a href="https://github.com/ai-job-search-dev/ai-job-search" target="_blank" rel="noopener noreferrer">ai-job-search-dev/ai-job-search</a>.
+    Independent project, not affiliated with Anthropic or Google.
+  </footer>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="mhead">
+      <h2 id="settingsTitle">Settings</h2>
+      <button type="button" class="x" id="closeSettings" aria-label="Close settings">Close</button>
+    </div>
+    <p class="lede2">Bring your own token. It stays in this browser and is never sent to our servers, because there are none.</p>
+
     <div class="field">
       <label for="provider">Token provider <span id="badge" class="badge">not saved</span></label>
       <select id="provider"></select>
@@ -91,17 +176,18 @@
       filled in automatically on your next visit. Clearing it, or clearing site data, removes it.
       Use a token with the fewest permissions you can, and rotate it if you share this computer.
     </div>
-  </section>
-</main>
+  </div>
+</div>
 
 <script>
 (function () {
   "use strict";
 
-  // Add or edit providers here. "test" is a read-only call used by the Test button.
+  // Add or edit providers here. testUrl is a read-only call used by the Test button.
   var PROVIDERS = {
     anthropic: {
       label: "Anthropic API key",
+      short: "Anthropic",
       generateUrl: "https://console.anthropic.com/settings/keys",
       testUrl: "https://api.anthropic.com/v1/models",
       headers: function (t) {
@@ -112,8 +198,18 @@
         };
       }
     },
+    gemini: {
+      label: "Google Gemini API key",
+      short: "Gemini",
+      generateUrl: "https://aistudio.google.com/app/apikey",
+      testUrl: "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1",
+      headers: function (t) {
+        return { "x-goog-api-key": t };
+      }
+    },
     github: {
       label: "GitHub personal access token",
+      short: "GitHub",
       generateUrl: "https://github.com/settings/tokens/new?description=AI-Job-Assistant",
       testUrl: "https://api.github.com/user",
       headers: function (t) {
@@ -127,6 +223,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var sel = $("provider"), input = $("token"), statusEl = $("status"), badge = $("badge");
+  var overlay = $("overlay"), opener = $("openSettings");
 
   // Safe storage wrapper: private mode or blocked storage must not break the page.
   var store = {
@@ -140,6 +237,22 @@
     statusEl.className = kind || "";
   }
 
+  function renderChips() {
+    var box = $("chips");
+    box.textContent = "";
+    var lab = document.createElement("span");
+    lab.className = "lab";
+    lab.textContent = "Keys";
+    box.appendChild(lab);
+    Object.keys(PROVIDERS).forEach(function (k) {
+      var saved = !!store.get(PREFIX + k);
+      var c = document.createElement("span");
+      c.className = saved ? "chip on" : "chip";
+      c.textContent = PROVIDERS[k].short + (saved ? ": saved" : ": not set");
+      box.appendChild(c);
+    });
+  }
+
   function refresh() {
     var key = sel.value;
     var saved = store.get(PREFIX + key);
@@ -148,6 +261,7 @@
     badge.textContent = saved ? "saved" : "not saved";
     badge.className = saved ? "badge on" : "badge";
     say("");
+    renderChips();
   }
 
   Object.keys(PROVIDERS).forEach(function (k) {
@@ -159,6 +273,26 @@
   sel.value = store.get(LAST) && PROVIDERS[store.get(LAST)] ? store.get(LAST) : "anthropic";
 
   sel.addEventListener("change", function () { store.set(LAST, sel.value); refresh(); });
+
+  // Settings open / close
+  function openSettings() {
+    overlay.hidden = false;
+    document.body.style.overflow = "hidden";
+    if (window.location.hash !== "#settings") { window.history.replaceState(null, "", "#settings"); }
+    sel.focus();
+  }
+  function closeSettings() {
+    overlay.hidden = true;
+    document.body.style.overflow = "";
+    if (window.location.hash === "#settings") {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    opener.focus();
+  }
+  opener.addEventListener("click", openSettings);
+  $("closeSettings").addEventListener("click", closeSettings);
+  overlay.addEventListener("click", function (e) { if (e.target === overlay) { closeSettings(); } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !overlay.hidden) { closeSettings(); } });
 
   $("toggle").addEventListener("click", function () {
     var hidden = input.type === "password";
@@ -189,16 +323,17 @@
     fetch(p.testUrl, { method: "GET", headers: p.headers(t), referrerPolicy: "no-referrer", cache: "no-store" })
       .then(function (r) {
         if (r.ok) { say("Token works.", "ok"); }
-        else if (r.status === 401 || r.status === 403) { say("The provider rejected this token (" + r.status + ").", "bad"); }
+        else if (r.status === 400 || r.status === 401 || r.status === 403) { say("The provider rejected this token (" + r.status + ").", "bad"); }
         else { say("Unexpected response: " + r.status, "bad"); }
       })
       .catch(function () { say("Could not reach the provider. Check your connection.", "bad"); });
   });
 
   // Keep several open tabs in sync.
-  window.addEventListener("storage", function (e) { if (e.key && e.key.indexOf(PREFIX) === 0) refresh(); });
+  window.addEventListener("storage", function (e) { if (e.key && e.key.indexOf(PREFIX) === 0) { refresh(); } });
 
   refresh();
+  if (window.location.hash === "#settings") { openSettings(); }
 })();
 </script>
 </body>
