@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.anthropic.com https://api.github.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>AI Job Assistant · Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f3ecdd; --ink:#1d1b16; --muted:#6b6455; --rule:#d8cdb4;
+    --accent:#b8421f; --ok:#2f6b3f; --bad:#a3231a; --card:#fbf7ec;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; color:var(--ink);
+    font:16px/1.55 "IBM Plex Sans",sans-serif;
+    background:
+      radial-gradient(1200px 500px at 85% -10%, #ead9b5 0%, transparent 60%),
+      var(--paper);
+    display:flex; justify-content:center; padding:56px 20px;
+  }
+  main{width:100%; max-width:620px; animation:rise .6s ease both}
+  @keyframes rise{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
+  .eyebrow{font:500 12px "IBM Plex Mono",monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--accent)}
+  h1{font:700 42px/1.1 "Fraunces",serif; margin:10px 0 8px; letter-spacing:-.01em}
+  .lede{color:var(--muted); margin:0 0 28px}
+  .card{background:var(--card); border:1px solid var(--rule); border-radius:4px; padding:26px; box-shadow:6px 6px 0 var(--rule)}
+  label{display:block; font:500 12px "IBM Plex Mono",monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0 0 6px}
+  .field{margin-bottom:20px}
+  select,input{
+    width:100%; padding:11px 12px; font:400 15px "IBM Plex Mono",monospace; color:var(--ink);
+    background:#fff; border:1px solid var(--ink); border-radius:2px; outline:none;
+  }
+  select:focus,input:focus{box-shadow:0 0 0 3px #b8421f33; border-color:var(--accent)}
+  .row{display:flex; gap:8px}
+  .row input{flex:1}
+  button{
+    font:500 14px "IBM Plex Mono",monospace; padding:11px 16px; cursor:pointer;
+    border:1px solid var(--ink); border-radius:2px; background:transparent; color:var(--ink);
+    transition:transform .08s, background .15s;
+  }
+  button:hover{background:#ece2c8}
+  button:active{transform:translateY(1px)}
+  button.primary{background:var(--ink); color:var(--paper)}
+  button.primary:hover{background:var(--accent); border-color:var(--accent)}
+  .actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:4px}
+  .hint{font-size:14px; color:var(--muted); margin:8px 0 0}
+  .hint a{color:var(--accent)}
+  #status{min-height:22px; margin-top:16px; font:500 13px "IBM Plex Mono",monospace}
+  #status.ok{color:var(--ok)} #status.bad{color:var(--bad)}
+  .badge{display:inline-block; font:500 11px "IBM Plex Mono",monospace; padding:2px 8px; border:1px solid var(--rule); border-radius:20px; color:var(--muted); margin-left:8px; vertical-align:middle}
+  .badge.on{color:var(--ok); border-color:var(--ok)}
+  .note{margin-top:26px; padding-top:18px; border-top:1px dashed var(--rule); font-size:13.5px; color:var(--muted)}
+  .note b{color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">AI Job Assistant</div>
+  <h1>Settings</h1>
+  <p class="lede">Bring your own token. It stays in this browser and is never sent to our servers, because there are none.</p>
+
+  <section class="card">
+    <div class="field">
+      <label for="provider">Token provider <span id="badge" class="badge">not saved</span></label>
+      <select id="provider"></select>
+      <p class="hint">No token yet? <a id="genLink" href="#" target="_blank" rel="noopener noreferrer">Generate one here</a>, then paste it below.</p>
+    </div>
+
+    <div class="field">
+      <label for="token">Token</label>
+      <div class="row">
+        <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your token">
+        <button type="button" id="toggle">Show</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="primary" id="save">Save</button>
+      <button type="button" id="test">Test token</button>
+      <button type="button" id="clear">Clear</button>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+
+    <div class="note">
+      <b>Where is it stored?</b> In your browser's <code>localStorage</code> for this site only. It is read back and
+      filled in automatically on your next visit. Clearing it, or clearing site data, removes it.
+      Use a token with the fewest permissions you can, and rotate it if you share this computer.
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  // Add or edit providers here. "test" is a read-only call used by the Test button.
+  var PROVIDERS = {
+    anthropic: {
+      label: "Anthropic API key",
+      generateUrl: "https://console.anthropic.com/settings/keys",
+      testUrl: "https://api.anthropic.com/v1/models",
+      headers: function (t) {
+        return {
+          "x-api-key": t,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true"
+        };
+      }
+    },
+    github: {
+      label: "GitHub personal access token",
+      generateUrl: "https://github.com/settings/tokens/new?description=AI-Job-Assistant",
+      testUrl: "https://api.github.com/user",
+      headers: function (t) {
+        return { "Authorization": "Bearer " + t, "Accept": "application/vnd.github+json" };
+      }
+    }
+  };
+
+  var PREFIX = "aija.token.";
+  var LAST = "aija.provider";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var sel = $("provider"), input = $("token"), statusEl = $("status"), badge = $("badge");
+
+  // Safe storage wrapper: private mode or blocked storage must not break the page.
+  var store = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+    del: function (k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+  };
+
+  function say(msg, kind) {
+    statusEl.textContent = msg;
+    statusEl.className = kind || "";
+  }
+
+  function refresh() {
+    var key = sel.value;
+    var saved = store.get(PREFIX + key);
+    input.value = saved || "";            // auto-populate
+    $("genLink").href = PROVIDERS[key].generateUrl;
+    badge.textContent = saved ? "saved" : "not saved";
+    badge.className = saved ? "badge on" : "badge";
+    say("");
+  }
+
+  Object.keys(PROVIDERS).forEach(function (k) {
+    var o = document.createElement("option");
+    o.value = k;
+    o.textContent = PROVIDERS[k].label;
+    sel.appendChild(o);
+  });
+  sel.value = store.get(LAST) && PROVIDERS[store.get(LAST)] ? store.get(LAST) : "anthropic";
+
+  sel.addEventListener("change", function () { store.set(LAST, sel.value); refresh(); });
+
+  $("toggle").addEventListener("click", function () {
+    var hidden = input.type === "password";
+    input.type = hidden ? "text" : "password";
+    this.textContent = hidden ? "Hide" : "Show";
+  });
+
+  $("save").addEventListener("click", function () {
+    var t = input.value.trim();
+    if (!t) { say("Enter a token first.", "bad"); return; }
+    if (!store.set(PREFIX + sel.value, t)) { say("This browser blocked local storage, so the token was not saved.", "bad"); return; }
+    store.set(LAST, sel.value);
+    refresh();
+    say("Saved in this browser.", "ok");
+  });
+
+  $("clear").addEventListener("click", function () {
+    store.del(PREFIX + sel.value);
+    refresh();
+    say("Token removed from this browser.", "ok");
+  });
+
+  $("test").addEventListener("click", function () {
+    var t = input.value.trim();
+    if (!t) { say("Enter a token first.", "bad"); return; }
+    var p = PROVIDERS[sel.value];
+    say("Testing...", "");
+    fetch(p.testUrl, { method: "GET", headers: p.headers(t), referrerPolicy: "no-referrer", cache: "no-store" })
+      .then(function (r) {
+        if (r.ok) { say("Token works.", "ok"); }
+        else if (r.status === 401 || r.status === 403) { say("The provider rejected this token (" + r.status + ").", "bad"); }
+        else { say("Unexpected response: " + r.status, "bad"); }
+      })
+      .catch(function () { say("Could not reach the provider. Check your connection.", "bad"); });
+  });
+
+  // Keep several open tabs in sync.
+  window.addEventListener("storage", function (e) { if (e.key && e.key.indexOf(PREFIX) === 0) refresh(); });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
