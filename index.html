@@ -4,246 +4,226 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0e0e0e">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0a0a">
 <meta name="description" content="AI Job Assistant: score how well a job posting fits your background. Open-source, MIT licensed, bring your own key.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.anthropic.com https://api.github.com https://generativelanguage.googleapis.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>AI Job Assistant by Ganesh Tadi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --y:#ffd400; --k:#0e0e0e; --r:#e10600; --rd:#b80500; --w:#fffdf2; --g:#57534a; --soft:#f6efc9;
+    color-scheme:dark;
+    --bg:#0a0a0a; --panel:#121212; --line:#2b2b2b; --tx:#f3efe4; --mut:#a09b8c;
+    --y:#ffd400; --r:#ff3a22;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth; scroll-padding-top:84px}
-  body{
-    margin:0; color:var(--k); background-color:var(--w);
-    background-image:radial-gradient(#0e0e0e1c 1px, transparent 1px); background-size:20px 20px;
-    font:16px/1.6 "Instrument Sans",system-ui,sans-serif;
-  }
-  a{color:var(--rd); font-weight:600}
-  .wrap{max-width:1080px; margin:0 auto; padding:0 20px}
-  .mono{font-family:"JetBrains Mono",monospace}
+  html{scroll-behavior:smooth; scroll-padding-top:84px; -webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--bg); color:var(--tx); font:16px/1.6 "Space Grotesk",system-ui,sans-serif; overflow-x:hidden}
+  a{color:var(--y)}
+  .wrap{max-width:1040px; margin:0 auto; padding:0 clamp(18px,5vw,48px)}
 
   /* ---------- top bar ---------- */
-  .top{position:sticky; top:0; z-index:20; background:var(--k); color:var(--w); border-bottom:4px solid var(--y)}
-  .top .wrap{display:flex; align-items:center; gap:14px; padding-top:12px; padding-bottom:12px; flex-wrap:wrap}
-  .brand{display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--w); font:800 18px "Bricolage Grotesque",sans-serif; letter-spacing:-.01em; margin-right:auto}
-  .logo{width:34px; height:34px; background:var(--y); color:var(--k); display:grid; place-items:center; font:700 14px "JetBrains Mono",monospace; position:relative; border:2px solid var(--w)}
-  .logo::after{content:""; position:absolute; right:-6px; top:-6px; width:11px; height:11px; background:var(--r); border:2px solid var(--k); border-radius:50%}
-  .links{display:flex; gap:4px; align-items:center}
-  .links a{color:var(--w); text-decoration:none; font:500 13px "JetBrains Mono",monospace; padding:8px 11px; border-bottom:2px solid transparent}
-  .links a:hover{color:var(--y); border-bottom-color:var(--y)}
-  button.gear{background:var(--y); color:var(--k); border:2px solid var(--y); padding:7px; line-height:0; display:inline-flex; cursor:pointer; border-radius:0; transition:background .15s, transform .08s}
-  button.gear:hover{background:var(--r); border-color:var(--r); color:var(--w)}
-  @media (max-width:760px){
-    .links{order:3; width:100%; overflow-x:auto; padding-bottom:2px}
+  .top{position:sticky; top:0; z-index:20; background:#0a0a0af2; border-bottom:1px solid var(--line)}
+  .top .wrap{display:flex; align-items:center; gap:12px; min-height:64px; flex-wrap:wrap; padding-top:8px; padding-bottom:8px}
+  .brand{display:flex; align-items:center; gap:10px; margin-right:auto; text-decoration:none; color:var(--y); font:700 12px "JetBrains Mono",monospace; letter-spacing:.14em; text-transform:uppercase}
+  .logo{width:13px; height:13px; background:var(--r); transform:skew(-18deg)}
+  .links{display:flex; align-items:center; gap:2px}
+  .links a{color:var(--tx); text-decoration:none; font:500 12px "JetBrains Mono",monospace; padding:12px 10px}
+  .links a:hover{color:var(--y)}
+  button.gear{width:42px; height:42px; min-height:42px; display:inline-grid; place-items:center; padding:0; background:transparent; color:var(--y); border:2px solid var(--y)}
+  button.gear:hover{background:var(--y); color:#000}
+  @media (max-width:640px){
+    .links{order:3; width:100%; overflow-x:auto; padding-bottom:4px}
     .links a{white-space:nowrap}
   }
 
   /* ---------- buttons ---------- */
   button, .btn{
-    font:700 14px "JetBrains Mono",monospace; padding:12px 18px; cursor:pointer; letter-spacing:.01em;
-    border:3px solid var(--k); border-radius:0; background:var(--w); color:var(--k);
-    box-shadow:4px 4px 0 var(--k); transition:transform .08s, box-shadow .08s, background .15s;
-    text-decoration:none; display:inline-block;
+    font:700 13px "JetBrains Mono",monospace; letter-spacing:.02em; min-height:44px; padding:11px 18px; cursor:pointer;
+    border:2px solid var(--tx); border-radius:0; background:transparent; color:var(--tx); text-decoration:none;
+    display:inline-flex; align-items:center; justify-content:center; text-align:center;
+    transition:background .15s, color .15s, border-color .15s, transform .08s;
   }
-  button:hover, .btn:hover{transform:translate(-1px,-1px); box-shadow:6px 6px 0 var(--k)}
-  button:active, .btn:active{transform:translate(3px,3px); box-shadow:1px 1px 0 var(--k)}
-  button:disabled{opacity:.5; cursor:not-allowed; transform:none; box-shadow:4px 4px 0 var(--k)}
-  button.primary, .btn.primary{background:var(--k); color:var(--y)}
-  button.primary:hover, .btn.primary:hover{background:var(--r); color:var(--w)}
-  button.gear{box-shadow:none}
-  button.gear:hover{transform:none; box-shadow:none}
-  button.sm{padding:8px 12px; font-size:12px; box-shadow:3px 3px 0 var(--k)}
-  a:focus-visible, button:focus-visible, summary:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible{outline:3px solid var(--r); outline-offset:2px}
+  button:hover, .btn:hover{border-color:var(--y); color:var(--y)}
+  button:active, .btn:active{transform:translateY(1px)}
+  button:disabled{opacity:.45; cursor:not-allowed}
+  button.primary, .btn.primary{background:var(--y); border-color:var(--y); color:#000}
+  button.primary:hover, .btn.primary:hover{background:var(--r); border-color:var(--r); color:#fff}
+  button.sm{min-height:36px; padding:6px 12px; font-size:12px}
+  a:focus-visible, button:focus-visible, summary:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible{outline:2px solid var(--y); outline-offset:3px}
 
   /* ---------- hero ---------- */
-  .hero{background:var(--y); border-bottom:4px solid var(--k)}
-  .hero .wrap{display:grid; grid-template-columns:1.25fr .75fr; gap:36px; align-items:center; padding-top:56px; padding-bottom:56px}
-  .eyebrow{display:inline-block; background:var(--k); color:var(--y); font:700 12px "JetBrains Mono",monospace; letter-spacing:.12em; text-transform:uppercase; padding:5px 10px}
-  h1{font:800 clamp(38px,6.4vw,72px)/1 "Bricolage Grotesque",sans-serif; letter-spacing:-.03em; margin:18px 0 16px}
-  h1 em{font-style:normal; color:var(--w); background:var(--r); padding:0 .12em; box-decoration-break:clone; -webkit-box-decoration-break:clone}
-  .lede{font-size:18px; max-width:34em; margin:0 0 26px}
-  .cta{display:flex; gap:14px; flex-wrap:wrap}
-  .hero .btn.ghost{background:var(--w)}
+  .hero{padding:clamp(40px,8vw,72px) 0 8px}
+  .eyebrow{font:700 11px "JetBrains Mono",monospace; letter-spacing:.16em; text-transform:uppercase; color:var(--r)}
+  h1{font:700 clamp(38px,8.5vw,72px)/1.03 "Space Grotesk",sans-serif; letter-spacing:-.03em; margin:22px 0 20px; max-width:12em}
+  h1 em{font-style:normal; color:var(--y)}
+  .lede{color:#d9d5c8; font-size:clamp(16px,2.2vw,18px); max-width:36em; margin:0 0 28px}
+  .cta{display:flex; gap:12px; flex-wrap:wrap}
+  @media (max-width:520px){ .cta .btn{flex:1 1 100%} }
   .chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:26px; align-items:center}
-  .chips .lab{font:700 11px "JetBrains Mono",monospace; letter-spacing:.1em; text-transform:uppercase}
-  .chip{font:700 12px "JetBrains Mono",monospace; padding:4px 10px; border:2px solid var(--k); background:var(--w); color:var(--g)}
-  .chip.on{background:var(--k); color:var(--y)}
-
-  .demo{background:var(--w); border:4px solid var(--k); box-shadow:10px 10px 0 var(--k); padding:20px; position:relative; transform:rotate(1.5deg)}
-  .demo .tag{position:absolute; top:-14px; left:16px; background:var(--r); color:var(--w); font:700 11px "JetBrains Mono",monospace; letter-spacing:.1em; text-transform:uppercase; padding:4px 10px}
-  .demo .big{font:800 64px/1 "Bricolage Grotesque",sans-serif; margin:6px 0 2px}
-  .demo .big small{font-size:22px; color:var(--g)}
-  .demo p{margin:0 0 12px; color:var(--g); font-size:14px}
-  .demo ul{margin:0; padding:0; list-style:none; font-size:14px}
-  .demo li{padding:6px 0; border-top:2px dashed #0e0e0e33; display:flex; gap:8px}
-  .demo li b{font-family:"JetBrains Mono",monospace; color:var(--rd); min-width:62px}
-  @media (max-width:860px){
-    .hero .wrap{grid-template-columns:1fr; padding-top:40px; padding-bottom:44px}
-    .demo{transform:none; max-width:420px}
-  }
-
-  /* ---------- marquee ---------- */
-  .strip{background:var(--k); color:var(--y); overflow:hidden; border-bottom:4px solid var(--r); white-space:nowrap}
-  .strip .track{display:inline-flex; animation:slide 28s linear infinite}
-  .strip span{font:700 15px "JetBrains Mono",monospace; padding:11px 0}
-  @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-  @media (prefers-reduced-motion:reduce){ .strip .track{animation:none} html{scroll-behavior:auto} }
+  .chips .lab{font:500 11px "JetBrains Mono",monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--mut); margin-right:4px}
+  .chip{font:700 11px "JetBrains Mono",monospace; padding:5px 12px; border:1px solid var(--r); border-radius:20px; color:var(--r)}
+  .chip.on{border-color:var(--y); color:var(--y)}
 
   /* ---------- sections ---------- */
-  section.s{padding:64px 0 8px}
-  .kicker{font:700 12px "JetBrains Mono",monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--rd)}
-  h2.sec{font:800 clamp(28px,4.4vw,44px)/1.05 "Bricolage Grotesque",sans-serif; letter-spacing:-.02em; margin:6px 0 8px}
-  h2.sec::after{content:""; display:block; width:72px; height:8px; background:var(--r); margin-top:12px}
-  .sub{color:var(--g); margin:14px 0 26px; max-width:42em}
+  section.s{padding:clamp(44px,7vw,72px) 0 0}
+  h2.sec{font:700 clamp(26px,4.4vw,34px)/1.1 "Space Grotesk",sans-serif; letter-spacing:-.02em; margin:0 0 8px}
+  .sub{color:#cfcabb; font-size:15px; margin:0 0 22px; max-width:44em}
 
-  .card{background:#fff; border:3px solid var(--k); box-shadow:7px 7px 0 var(--k); padding:22px}
-  .steps{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:22px}
-  .gstep{background:#fff; border:3px solid var(--k); box-shadow:6px 6px 0 var(--k); padding:20px 20px 22px; position:relative}
-  .gstep .n{position:absolute; top:-18px; left:16px; width:38px; height:38px; border-radius:50%; background:var(--y); border:3px solid var(--k); display:grid; place-items:center; font:800 16px "Bricolage Grotesque",sans-serif}
-  .gstep h3{font:800 19px/1.2 "Bricolage Grotesque",sans-serif; margin:12px 0 6px}
-  .gstep p{margin:0 0 10px; color:#2b2a25; font-size:15px}
-  .gstep p:last-child{margin-bottom:0}
-
-  .faq{margin-top:34px; display:grid; gap:12px}
-  details{background:#fff; border:3px solid var(--k); box-shadow:4px 4px 0 var(--k)}
-  summary{cursor:pointer; list-style:none; padding:14px 18px; font:700 15px "JetBrains Mono",monospace; display:flex; justify-content:space-between; gap:12px}
-  summary::-webkit-details-marker{display:none}
-  summary::after{content:"+"; color:var(--r); font-size:20px; line-height:1}
-  details[open] summary{background:var(--y)}
-  details[open] summary::after{content:"\2212"}
-  details div{padding:14px 18px 16px; color:#2b2a25; border-top:3px solid var(--k)}
-  details p{margin:0 0 8px} details p:last-child{margin:0}
-
-  /* ---------- analyzer ---------- */
-  .two{display:grid; grid-template-columns:1fr 1fr; gap:18px}
-  @media (max-width:760px){ .two{grid-template-columns:1fr} }
-  label{display:block; font:700 12px "JetBrains Mono",monospace; letter-spacing:.1em; text-transform:uppercase; margin:0 0 7px}
+  .panel{background:var(--panel); border:1px solid var(--line); border-top:4px solid var(--y); border-right:8px solid var(--r); padding:clamp(16px,3vw,26px)}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:20px}
+  @media (max-width:760px){ .two{grid-template-columns:1fr; gap:0} }
+  label{display:block; font:700 11px "JetBrains Mono",monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--y); margin:0 0 8px}
   .field{margin-bottom:18px}
   textarea, select, input{
-    width:100%; padding:12px; font:500 14px/1.5 "JetBrains Mono",monospace; color:var(--k);
-    background:var(--w); border:3px solid var(--k); border-radius:0;
+    width:100%; padding:12px; font:500 14px/1.5 "JetBrains Mono",monospace; color:var(--tx);
+    background:#0a0a0a; border:1px solid #3a3a3a; border-radius:0;
   }
-  textarea{min-height:250px; resize:vertical}
-  textarea:focus, select:focus, input:focus{background:#fff9d6}
-  .actions{display:flex; flex-wrap:wrap; gap:14px; align-items:center}
-  .hint{font-size:14px; color:var(--g); margin:8px 0 0}
+  textarea::placeholder, input::placeholder{color:#77736a}
+  textarea{min-height:260px; resize:vertical}
+  textarea:focus, select:focus, input:focus{border-color:var(--y)}
+  @media (max-width:760px){
+    textarea, select, input{font-size:16px}
+    textarea{min-height:190px}
+  }
+  .actions{display:flex; flex-wrap:wrap; gap:12px; align-items:center}
+  @media (max-width:520px){ .actions button{flex:1 1 auto} .actions .hint{flex-basis:100%} }
+  .hint{font-size:14px; color:var(--mut); margin:8px 0 0}
   .actions .hint{margin:0}
   #aStatus{min-height:24px; margin-top:16px; font:700 13px "JetBrains Mono",monospace}
-  #aStatus.ok{color:#1d6b2f} #aStatus.bad{color:var(--rd)}
-  .note2{margin-top:16px; font-size:14px; color:var(--g); max-width:60em}
+  #aStatus.ok, #status.ok{color:#6fe08a} #aStatus.bad, #status.bad{color:#ff6a55}
+  .note2{margin-top:16px; font-size:14px; color:var(--mut); max-width:60em}
 
-  #result{margin-top:20px; padding-top:20px; border-top:3px dashed var(--k)}
+  #result{margin-top:22px; padding-top:22px; border-top:1px dashed #444}
   #result[hidden]{display:none}
-  .scorebox{display:flex; align-items:center; gap:20px; flex-wrap:wrap}
-  .score{font:800 64px/1 "Bricolage Grotesque",sans-serif; background:var(--y); border:3px solid var(--k); padding:6px 14px; box-shadow:5px 5px 0 var(--k)}
-  .verdict{font-size:18px; font-weight:600; flex:1; min-width:220px}
-  .bar{height:16px; background:var(--k); margin:18px 0 20px; border:3px solid var(--k)}
+  .scorebox{display:flex; align-items:center; gap:18px; flex-wrap:wrap}
+  .score{font:700 clamp(40px,10vw,60px)/1 "Space Grotesk",sans-serif; background:var(--y); color:#000; padding:6px 16px}
+  .verdict{font-size:18px; flex:1; min-width:200px}
+  .bar{height:12px; background:#222; margin:18px 0 20px}
   .bar .fill{height:100%; background:var(--y)}
   .bar .fill.low{background:var(--r)}
-  .rgrid{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+  .rgrid{display:grid; grid-template-columns:1fr 1fr; gap:16px}
   @media (max-width:760px){ .rgrid{grid-template-columns:1fr} }
-  .rblock{border:3px solid var(--k); padding:14px 16px; background:var(--w)}
-  .rblock h3{font:700 12px "JetBrains Mono",monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--rd); margin:0 0 8px}
+  .rblock{border:1px solid var(--line); padding:14px 16px; background:#0d0d0d}
+  .rblock h3{font:700 11px "JetBrains Mono",monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--y); margin:0 0 8px}
   .rblock ul{margin:0; padding-left:18px}
   .rblock li{margin-bottom:5px}
-  .rblock .none{color:var(--g); margin:0}
+  .rblock .none{color:var(--mut); margin:0}
+
+  /* ---------- guide ---------- */
+  .steps, .wgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr)); gap:16px}
+  .gstep{background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--y); padding:18px 18px 20px}
+  .gstep .n{display:inline-grid; place-items:center; width:30px; height:30px; background:var(--y); color:#000; font:700 14px "JetBrains Mono",monospace}
+  .gstep h3{font:700 19px/1.2 "Space Grotesk",sans-serif; margin:12px 0 6px}
+  .gstep p{color:#d2cec0; font-size:15px; margin:0 0 10px}
+  .gstep p:last-child{margin-bottom:0}
+  .faq{margin-top:26px; display:grid; gap:10px}
+  details{background:var(--panel); border:1px solid var(--line)}
+  summary{cursor:pointer; list-style:none; padding:12px 16px; min-height:48px; font:700 13px "JetBrains Mono",monospace; display:flex; justify-content:space-between; align-items:center; gap:12px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+"; color:var(--r); font-size:22px; line-height:1}
+  details[open] summary{color:var(--y)}
+  details[open] summary::after{content:"\2212"}
+  details div{padding:2px 16px 16px; color:#d2cec0}
+  details p{margin:0 0 8px} details p:last-child{margin:0}
 
   /* ---------- workflow ---------- */
-  .wgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px}
-  .wstep{background:var(--k); color:var(--w); border:3px solid var(--k); box-shadow:6px 6px 0 var(--r); padding:20px; transition:transform .12s}
-  .wstep:hover{transform:translateY(-3px)}
-  .wstep .n{font:700 12px "JetBrains Mono",monospace; color:var(--r); letter-spacing:.1em}
+  .wstep{background:var(--panel); border:1px solid var(--line); border-top:3px solid var(--r); padding:18px}
+  .wstep .n{font:700 11px "JetBrains Mono",monospace; color:var(--r); letter-spacing:.14em}
   .wstep code{display:block; font:700 22px "JetBrains Mono",monospace; color:var(--y); margin:6px 0}
-  .wstep p{margin:0; color:#e7e3d1; font-size:15px}
+  .wstep p{margin:0; color:#d2cec0; font-size:15px}
 
   /* ---------- footer ---------- */
-  footer{margin-top:80px; background:var(--k); color:var(--w); border-top:6px solid var(--y)}
-  footer .wrap{padding-top:34px; padding-bottom:36px; display:grid; grid-template-columns:1.3fr 1fr; gap:28px}
+  footer{margin-top:clamp(56px,9vw,96px); background:var(--panel); border-top:4px solid var(--y)}
+  footer .wrap{display:grid; grid-template-columns:1.3fr 1fr; gap:24px; padding-top:32px; padding-bottom:36px}
   @media (max-width:760px){ footer .wrap{grid-template-columns:1fr} }
-  footer h4{font:800 20px "Bricolage Grotesque",sans-serif; margin:0 0 8px; color:var(--y)}
-  footer p{margin:0 0 10px; font-size:14px; color:#dcd8c6}
-  footer a{color:var(--y)}
-  .legal{grid-column:1/-1; border-top:2px solid #ffffff33; padding-top:16px; font-size:13px; color:#b9b5a3}
-  .legal p{color:#b9b5a3}
+  footer h4{font:700 18px "Space Grotesk",sans-serif; color:var(--y); margin:0 0 8px}
+  footer p{font-size:14px; color:#cfcabb; margin:0 0 10px}
+  .legal{grid-column:1/-1; border-top:1px solid var(--line); padding-top:16px}
+  .legal p{font-size:13px; color:var(--mut)}
 
   /* ---------- settings modal ---------- */
-  .overlay{position:fixed; inset:0; background:#0e0e0eb3; display:flex; align-items:flex-start; justify-content:center; padding:40px 14px; overflow:auto; z-index:50}
+  .overlay{position:fixed; inset:0; background:#000000cc; display:flex; align-items:flex-start; justify-content:center; padding:clamp(12px,4vw,40px); overflow:auto; z-index:50; -webkit-overflow-scrolling:touch}
   .overlay[hidden]{display:none}
-  .modal{width:100%; max-width:600px; background:var(--w); border:4px solid var(--k); box-shadow:10px 10px 0 var(--r); animation:pop .22s ease both}
+  .modal{width:100%; max-width:600px; background:var(--panel); border:1px solid var(--line); border-top:4px solid var(--y); border-right:8px solid var(--r); animation:pop .2s ease both}
   @keyframes pop{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:none}}
-  .mhead{display:flex; align-items:center; justify-content:space-between; background:var(--y); border-bottom:4px solid var(--k); padding:14px 18px}
-  .mhead h2{font:800 26px "Bricolage Grotesque",sans-serif; margin:0}
-  .mbody{padding:20px 20px 22px}
-  .lede2{margin:0 0 20px; color:var(--g)}
+  .mhead{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 20px; border-bottom:1px solid var(--line)}
+  .mhead h2{font:700 24px "Space Grotesk",sans-serif; margin:0}
+  .mbody{padding:20px}
+  .lede2{margin:0 0 20px; color:#cfcabb; font-size:15px}
   .row{display:flex; gap:10px}
   .row input{flex:1; min-width:0}
-  .badge{display:inline-block; font:700 11px "JetBrains Mono",monospace; padding:2px 8px; border:2px solid var(--k); margin-left:8px; vertical-align:middle; background:var(--w); text-transform:none; letter-spacing:0}
-  .badge.on{background:var(--k); color:var(--y)}
+  @media (max-width:480px){ .row{flex-direction:column} }
+  .badge{display:inline-block; font:700 10px "JetBrains Mono",monospace; letter-spacing:.08em; padding:2px 8px; border:1px solid #555; color:var(--mut); margin-left:8px; vertical-align:middle}
+  .badge.on{border-color:var(--y); color:var(--y)}
   #status{min-height:24px; margin-top:16px; font:700 13px "JetBrains Mono",monospace}
-  #status.ok{color:#1d6b2f} #status.bad{color:var(--rd)}
-  .note{margin-top:22px; padding-top:16px; border-top:3px dashed var(--k); font-size:14px; color:var(--g)}
-  .note b{color:var(--k)}
-  @media (max-width:480px){ .row{flex-direction:column} .actions button{flex:1 1 auto} }
+  .note{margin-top:22px; padding-top:16px; border-top:1px dashed #444; font-size:14px; color:var(--mut)}
+  .note b{color:var(--tx)}
+  code{font-family:"JetBrains Mono",monospace}
+
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} .modal{animation:none} }
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="AI Job Assistant, home"><span class="logo">AJ</span><span>AI Job Assistant</span></a>
+    <a class="brand" href="#top" aria-label="AI Job Assistant, home"><span class="logo"></span><span>AI Job Assistant</span></a>
     <nav class="links" aria-label="Sections">
-      <a href="#guide">Guide</a>
       <a href="#analyze">Fit analysis</a>
+      <a href="#guide">Guide</a>
       <a href="#workflow">Workflow</a>
-      <a href="https://github.com/GaneshTadi/AI-Job-Assistant" target="_blank" rel="noopener noreferrer">Repo</a>
+      <a href="https://github.com/GaneshTadi/AI-Job-Assistant" target="_blank" rel="noopener noreferrer">Repository</a>
     </nav>
     <button type="button" class="gear" id="openSettings" aria-label="Settings" title="Settings" aria-haspopup="dialog">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
     </button>
   </div>
 </header>
 
 <main id="top">
-  <section class="hero">
-    <div class="wrap">
-      <div>
-        <span class="eyebrow">Open source · MIT licensed</span>
-        <h1>The job search that runs on <em>your machine.</em></h1>
-        <p class="lede">An AI-powered job application framework. Check how well a posting fits your background, then use the step-by-step workflow to tailor your CV, write cover letters and prepare for interviews.</p>
-        <div class="cta">
-          <a class="btn primary" href="#analyze">Analyze a job posting</a>
-          <a class="btn ghost" href="#guide">How it works</a>
-        </div>
-        <div class="chips" id="chips" aria-label="Saved keys"></div>
-      </div>
-      <aside class="demo" aria-label="Example of a result">
-        <span class="tag">Example result</span>
-        <div class="big">82<small>/100</small></div>
-        <p>Strong match with one gap.</p>
-        <ul>
-          <li><b>Strength</b> 5 years of Python backend work</li>
-          <li><b>Gap</b> No cloud certification listed</li>
-          <li><b>Next</b> Mention your API projects first</li>
-        </ul>
-      </aside>
-    </div>
-  </section>
-
-  <div class="strip" aria-hidden="true">
-    <div class="track">
-      <span>/setup &nbsp;→&nbsp; /scrape &nbsp;→&nbsp; /rank &nbsp;→&nbsp; /apply &nbsp;→&nbsp; /interview &nbsp;→&nbsp; /outcome &nbsp;→&nbsp; /setup &nbsp;→&nbsp; /scrape &nbsp;→&nbsp; /rank &nbsp;→&nbsp; /apply &nbsp;→&nbsp; /interview &nbsp;→&nbsp; /outcome &nbsp;→&nbsp;&nbsp;</span>
-      <span>/setup &nbsp;→&nbsp; /scrape &nbsp;→&nbsp; /rank &nbsp;→&nbsp; /apply &nbsp;→&nbsp; /interview &nbsp;→&nbsp; /outcome &nbsp;→&nbsp; /setup &nbsp;→&nbsp; /scrape &nbsp;→&nbsp; /rank &nbsp;→&nbsp; /apply &nbsp;→&nbsp; /interview &nbsp;→&nbsp; /outcome &nbsp;→&nbsp;&nbsp;</span>
-    </div>
-  </div>
-
   <div class="wrap">
 
+    <section class="hero">
+      <div class="eyebrow">Built on Claude Code</div>
+      <h1>The job search that runs on <em>your machine.</em></h1>
+      <p class="lede">An AI-powered job application framework. Fill in your profile, and let the assistant evaluate job postings, tailor your CV, write cover letters and prepare you for interviews.</p>
+      <div class="cta">
+        <a class="btn primary" href="#analyze">Analyze a job posting</a>
+        <a class="btn" href="https://github.com/GaneshTadi/AI-Job-Assistant/blob/master/SETUP.md" target="_blank" rel="noopener noreferrer">Setup guide</a>
+        <a class="btn" href="https://github.com/GaneshTadi/AI-Job-Assistant#readme" target="_blank" rel="noopener noreferrer">Read the README</a>
+      </div>
+      <div class="chips" id="chips" aria-label="Saved keys"></div>
+    </section>
+
+    <section class="s" id="analyze">
+      <h2 class="sec">Job fit analysis</h2>
+      <p class="sub">Paste a job posting and a short summary of your background. Gemini scores how well they match.</p>
+      <div class="panel">
+        <div class="two">
+          <div class="field">
+            <label for="posting">Job posting</label>
+            <textarea id="posting" maxlength="20000" placeholder="Paste the full job description"></textarea>
+          </div>
+          <div class="field">
+            <label for="profile">Your background</label>
+            <textarea id="profile" maxlength="20000" placeholder="Paste your CV text or a short summary: roles, skills, years of experience, location, work authorization"></textarea>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="primary" id="analyzeBtn">Analyze fit</button>
+          <button type="button" id="resetBtn">Clear</button>
+          <span class="hint" id="keyState"></span>
+        </div>
+        <div id="aStatus" role="status" aria-live="polite"></div>
+        <div id="result" hidden></div>
+      </div>
+      <p class="note2">Your posting and background are sent to Google's Gemini API using your own key, and nowhere else. They are not saved. This is an automated estimate, so check the details yourself before you apply.</p>
+    </section>
+
     <section class="s" id="guide">
-      <div class="kicker">User guide</div>
       <h2 class="sec">How to use this app</h2>
       <p class="sub">Six steps from an empty page to a fit score. It takes about two minutes the first time.</p>
       <div class="steps">
@@ -283,34 +263,7 @@
       </div>
     </section>
 
-    <section class="s" id="analyze">
-      <div class="kicker">Try it</div>
-      <h2 class="sec">Job fit analysis</h2>
-      <p class="sub">Paste a job posting and a summary of your background. Gemini scores how well they match.</p>
-      <div class="card">
-        <div class="two">
-          <div class="field">
-            <label for="posting">Job posting</label>
-            <textarea id="posting" maxlength="20000" placeholder="Paste the full job description"></textarea>
-          </div>
-          <div class="field">
-            <label for="profile">Your background</label>
-            <textarea id="profile" maxlength="20000" placeholder="Paste your CV text or a short summary: roles, skills, years of experience, location, work authorization"></textarea>
-          </div>
-        </div>
-        <div class="actions">
-          <button type="button" class="primary" id="analyzeBtn">Analyze fit</button>
-          <button type="button" id="resetBtn">Clear</button>
-          <span class="hint" id="keyState"></span>
-        </div>
-        <div id="aStatus" role="status" aria-live="polite"></div>
-        <div id="result" hidden></div>
-      </div>
-      <p class="note2">Your posting and background are sent to Google's Gemini API using your own key, and nowhere else. They are not saved. This is an automated estimate, so check the details yourself before you apply.</p>
-    </section>
-
     <section class="s" id="workflow">
-      <div class="kicker">The framework</div>
       <h2 class="sec">Six commands, start to finish</h2>
       <p class="sub">From an empty profile to a tracked result. These commands run inside Claude Code on your own computer.</p>
       <div class="wgrid">
