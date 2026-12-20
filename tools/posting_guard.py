@@ -10,7 +10,8 @@ evaluates anything:
   * hidden HTML (display:none, visibility:hidden, opacity:0, font-size:0,
     color:transparent, clip/clip-path, off-screen positioning, a zero-height
     or zero-width box with overflow:hidden, the `hidden` attribute,
-    aria-hidden; the style value is read the way a browser reads it, with
+    aria-hidden, content-visibility:hidden, filter:opacity(0), a collapsed
+    box with overflow:clip; the style value is read the way a browser reads it, with
     entities decoded and CSS comments removed) - removed from the text; its content is scanned,
     and reported as excerpts under `hidden_blocks`. Comments and
     script/style/noscript/svg/template blocks are removed and scanned too but
@@ -178,6 +179,8 @@ HIDDEN_STYLE = re.compile(
     r"|font-size\s*:\s*(?:0+(?:\.0+)?(?:px|pt|em|rem|%)?(?![\d.])|(?:0?\.\d+|[12](?:\.\d+)?)(?:px|pt)(?![\w.%])|0?\.[01]\d*(?:em|rem)(?![\w.%]))"
     r"|transform\s*:[^;]*\bscale(?:[XYZ]|3d)?\(\s*(?:[^\s,;()][^,;()]*,\s*)?0+(?:\.0+)?(?![.\d])"
     r"|scale\s*:\s*(?:[^\s;]+\s+)?0+(?:\.0+)?%?(?![.\d])"
+    r"|content-visibility\s*:\s*hidden\b"
+    r"|(?:-webkit-)?filter\s*:[^;]*\bopacity\(\s*0+(?:\.0+)?%?\s*\)"
     r"|color\s*:\s*transparent"
     r"|clip\s*:\s*rect\(\s*0"
     r"|clip-path\s*:\s*inset\(\s*100(?:\.\d+)?%[^;)]*(?:\)|/\*|\Z)"
@@ -447,8 +450,26 @@ CSS_COMMENT = re.compile(r"/\*.*?\*/", re.S)
 # A box collapsed to nothing with its overflow clipped hides its content as
 # surely as display:none. Either half alone is everyday layout CSS (overflow:
 # hidden is on most cards; height:0 is a spacer), so both must be present.
-COLLAPSED_BOX = re.compile(r"\b(?:max-)?(?:height|width)\s*:\s*0(?:\.0+)?(?:px|em|rem|%|pt)?(?![\d.])", re.I)
-CLIPPED = re.compile(r"\boverflow(?:-[xy])?\s*:\s*hidden\b", re.I)
+# hidden on either axis makes the other a scroll container, so both clip;
+# overflow:clip clips only its own axis, so it must be the collapsed one.
+# min-height/min-width:0 is a floor, not a collapse.
+COLLAPSED_BOX = re.compile(r"(?<![\w-])(?:max-)?(height|width)\s*:\s*0(?:\.0+)?(?:px|em|rem|%|pt)?(?![\d.])", re.I)
+OVERFLOW = re.compile(r"(?<![\w-])overflow(-[xy])?\s*:\s*([a-z]+)(?:\s+([a-z]+))?\s*(!\s*important)?", re.I)
+
+
+def _collapsed_and_clipped(style: str) -> bool:
+    axes, important = {}, set()
+    for suffix, first, second, bang in OVERFLOW.findall(style):
+        first, second = first.lower(), (second or first).lower()
+        values = {suffix[1].lower(): first} if suffix else {"x": first, "y": second}
+        for axis, value in values.items():
+            if bang or axis not in important:  # a later value loses to an earlier !important
+                axes[axis] = value
+                if bang:
+                    important.add(axis)
+    clipped = {"x", "y"} if "hidden" in axes.values() else {a for a, v in axes.items() if v == "clip"}
+    collapsed = {"y" if m.lower() == "height" else "x" for m in COLLAPSED_BOX.findall(style)}
+    return bool(collapsed & clipped)
 
 
 def _style(attrs: dict) -> str:
@@ -468,7 +489,7 @@ def _is_hidden(raw_attrs: str) -> bool:
     style = _style(attrs)
     if HIDDEN_STYLE.search(style):
         return True
-    return bool(COLLAPSED_BOX.search(style) and CLIPPED.search(style))
+    return _collapsed_and_clipped(style)
 
 
 def clean_html(markup: str):
