@@ -4,233 +4,382 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0e0e0e">
+<meta name="description" content="AI Job Assistant: score how well a job posting fits your background. Open-source, MIT licensed, bring your own key.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.anthropic.com https://api.github.com https://generativelanguage.googleapis.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>AI Job Assistant</title>
+<title>AI Job Assistant by Ganesh Tadi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --paper:#f3ecdd; --ink:#1d1b16; --muted:#6b6455; --rule:#d8cdb4;
-    --accent:#b8421f; --ok:#2f6b3f; --bad:#a3231a; --card:#fbf7ec;
+    --y:#ffd400; --k:#0e0e0e; --r:#e10600; --rd:#b80500; --w:#fffdf2; --g:#57534a; --soft:#f6efc9;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth; scroll-padding-top:84px}
   body{
-    margin:0; min-height:100vh; color:var(--ink);
-    font:16px/1.55 "IBM Plex Sans",sans-serif;
-    background:
-      radial-gradient(1200px 500px at 85% -10%, #ead9b5 0%, transparent 60%),
-      var(--paper);
+    margin:0; color:var(--k); background-color:var(--w);
+    background-image:radial-gradient(#0e0e0e1c 1px, transparent 1px); background-size:20px 20px;
+    font:16px/1.6 "Instrument Sans",system-ui,sans-serif;
   }
-  a{color:var(--accent)}
-  .wrap{max-width:980px; margin:0 auto; padding:0 22px}
+  a{color:var(--rd); font-weight:600}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 20px}
+  .mono{font-family:"JetBrains Mono",monospace}
 
-  /* header */
-  header{display:flex; align-items:center; justify-content:space-between; padding:22px 0}
-  .brand{font:500 13px "IBM Plex Mono",monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--accent)}
-  nav{display:flex; gap:6px; align-items:center}
-  nav a.link{font:500 13px "IBM Plex Mono",monospace; color:var(--ink); text-decoration:none; padding:8px 10px}
-  nav a.link:hover{color:var(--accent)}
+  /* ---------- top bar ---------- */
+  .top{position:sticky; top:0; z-index:20; background:var(--k); color:var(--w); border-bottom:4px solid var(--y)}
+  .top .wrap{display:flex; align-items:center; gap:14px; padding-top:12px; padding-bottom:12px; flex-wrap:wrap}
+  .brand{display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--w); font:800 18px "Bricolage Grotesque",sans-serif; letter-spacing:-.01em; margin-right:auto}
+  .logo{width:34px; height:34px; background:var(--y); color:var(--k); display:grid; place-items:center; font:700 14px "JetBrains Mono",monospace; position:relative; border:2px solid var(--w)}
+  .logo::after{content:""; position:absolute; right:-6px; top:-6px; width:11px; height:11px; background:var(--r); border:2px solid var(--k); border-radius:50%}
+  .links{display:flex; gap:4px; align-items:center}
+  .links a{color:var(--w); text-decoration:none; font:500 13px "JetBrains Mono",monospace; padding:8px 11px; border-bottom:2px solid transparent}
+  .links a:hover{color:var(--y); border-bottom-color:var(--y)}
+  button.gear{background:var(--y); color:var(--k); border:2px solid var(--y); padding:7px; line-height:0; display:inline-flex; cursor:pointer; border-radius:0; transition:background .15s, transform .08s}
+  button.gear:hover{background:var(--r); border-color:var(--r); color:var(--w)}
+  @media (max-width:760px){
+    .links{order:3; width:100%; overflow-x:auto; padding-bottom:2px}
+    .links a{white-space:nowrap}
+  }
 
-  /* buttons */
+  /* ---------- buttons ---------- */
   button, .btn{
-    font:500 14px "IBM Plex Mono",monospace; padding:11px 16px; cursor:pointer;
-    border:1px solid var(--ink); border-radius:2px; background:transparent; color:var(--ink);
-    transition:transform .08s, background .15s; text-decoration:none; display:inline-block;
+    font:700 14px "JetBrains Mono",monospace; padding:12px 18px; cursor:pointer; letter-spacing:.01em;
+    border:3px solid var(--k); border-radius:0; background:var(--w); color:var(--k);
+    box-shadow:4px 4px 0 var(--k); transition:transform .08s, box-shadow .08s, background .15s;
+    text-decoration:none; display:inline-block;
   }
-  button:hover, .btn:hover{background:#ece2c8}
-  button:active, .btn:active{transform:translateY(1px)}
-  button:disabled{opacity:.5; cursor:not-allowed}
-  button.primary, .btn.primary{background:var(--ink); color:var(--paper)}
-  button.primary:hover, .btn.primary:hover{background:var(--accent); border-color:var(--accent)}
-  button.icon{padding:8px; line-height:0; display:inline-flex; border-color:transparent}
-  button.icon:hover{border-color:var(--ink)}
+  button:hover, .btn:hover{transform:translate(-1px,-1px); box-shadow:6px 6px 0 var(--k)}
+  button:active, .btn:active{transform:translate(3px,3px); box-shadow:1px 1px 0 var(--k)}
+  button:disabled{opacity:.5; cursor:not-allowed; transform:none; box-shadow:4px 4px 0 var(--k)}
+  button.primary, .btn.primary{background:var(--k); color:var(--y)}
+  button.primary:hover, .btn.primary:hover{background:var(--r); color:var(--w)}
+  button.gear{box-shadow:none}
+  button.gear:hover{transform:none; box-shadow:none}
+  button.sm{padding:8px 12px; font-size:12px; box-shadow:3px 3px 0 var(--k)}
+  a:focus-visible, button:focus-visible, summary:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible{outline:3px solid var(--r); outline-offset:2px}
 
-  /* hero */
-  .hero{padding:44px 0 30px; animation:rise .6s ease both}
-  @keyframes rise{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
-  .eyebrow{font:500 12px "IBM Plex Mono",monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--accent)}
-  h1{font:700 clamp(36px,6vw,60px)/1.05 "Fraunces",serif; margin:12px 0 14px; letter-spacing:-.015em; max-width:14em}
-  .lede{color:var(--muted); font-size:18px; max-width:40em; margin:0 0 24px}
-  .cta{display:flex; gap:10px; flex-wrap:wrap}
+  /* ---------- hero ---------- */
+  .hero{background:var(--y); border-bottom:4px solid var(--k)}
+  .hero .wrap{display:grid; grid-template-columns:1.25fr .75fr; gap:36px; align-items:center; padding-top:56px; padding-bottom:56px}
+  .eyebrow{display:inline-block; background:var(--k); color:var(--y); font:700 12px "JetBrains Mono",monospace; letter-spacing:.12em; text-transform:uppercase; padding:5px 10px}
+  h1{font:800 clamp(38px,6.4vw,72px)/1 "Bricolage Grotesque",sans-serif; letter-spacing:-.03em; margin:18px 0 16px}
+  h1 em{font-style:normal; color:var(--w); background:var(--r); padding:0 .12em; box-decoration-break:clone; -webkit-box-decoration-break:clone}
+  .lede{font-size:18px; max-width:34em; margin:0 0 26px}
+  .cta{display:flex; gap:14px; flex-wrap:wrap}
+  .hero .btn.ghost{background:var(--w)}
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:26px; align-items:center}
+  .chips .lab{font:700 11px "JetBrains Mono",monospace; letter-spacing:.1em; text-transform:uppercase}
+  .chip{font:700 12px "JetBrains Mono",monospace; padding:4px 10px; border:2px solid var(--k); background:var(--w); color:var(--g)}
+  .chip.on{background:var(--k); color:var(--y)}
 
-  /* provider chips */
-  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:22px; align-items:center}
-  .chips span.lab{font:500 12px "IBM Plex Mono",monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-right:4px}
-  .chip{font:500 12px "IBM Plex Mono",monospace; padding:4px 10px; border:1px solid var(--rule); border-radius:20px; color:var(--muted); background:var(--card)}
-  .chip.on{color:var(--ok); border-color:var(--ok)}
+  .demo{background:var(--w); border:4px solid var(--k); box-shadow:10px 10px 0 var(--k); padding:20px; position:relative; transform:rotate(1.5deg)}
+  .demo .tag{position:absolute; top:-14px; left:16px; background:var(--r); color:var(--w); font:700 11px "JetBrains Mono",monospace; letter-spacing:.1em; text-transform:uppercase; padding:4px 10px}
+  .demo .big{font:800 64px/1 "Bricolage Grotesque",sans-serif; margin:6px 0 2px}
+  .demo .big small{font-size:22px; color:var(--g)}
+  .demo p{margin:0 0 12px; color:var(--g); font-size:14px}
+  .demo ul{margin:0; padding:0; list-style:none; font-size:14px}
+  .demo li{padding:6px 0; border-top:2px dashed #0e0e0e33; display:flex; gap:8px}
+  .demo li b{font-family:"JetBrains Mono",monospace; color:var(--rd); min-width:62px}
+  @media (max-width:860px){
+    .hero .wrap{grid-template-columns:1fr; padding-top:40px; padding-bottom:44px}
+    .demo{transform:none; max-width:420px}
+  }
 
-  /* sections */
-  h2.sec{font:700 26px "Fraunces",serif; margin:46px 0 6px}
-  .sub{color:var(--muted); margin:0 0 20px}
-  .panel{background:var(--card); border:1px solid var(--rule); border-radius:4px; padding:24px; box-shadow:6px 6px 0 var(--rule)}
-  .two{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  /* ---------- marquee ---------- */
+  .strip{background:var(--k); color:var(--y); overflow:hidden; border-bottom:4px solid var(--r); white-space:nowrap}
+  .strip .track{display:inline-flex; animation:slide 28s linear infinite}
+  .strip span{font:700 15px "JetBrains Mono",monospace; padding:11px 0}
+  @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion:reduce){ .strip .track{animation:none} html{scroll-behavior:auto} }
+
+  /* ---------- sections ---------- */
+  section.s{padding:64px 0 8px}
+  .kicker{font:700 12px "JetBrains Mono",monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--rd)}
+  h2.sec{font:800 clamp(28px,4.4vw,44px)/1.05 "Bricolage Grotesque",sans-serif; letter-spacing:-.02em; margin:6px 0 8px}
+  h2.sec::after{content:""; display:block; width:72px; height:8px; background:var(--r); margin-top:12px}
+  .sub{color:var(--g); margin:14px 0 26px; max-width:42em}
+
+  .card{background:#fff; border:3px solid var(--k); box-shadow:7px 7px 0 var(--k); padding:22px}
+  .steps{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:22px}
+  .gstep{background:#fff; border:3px solid var(--k); box-shadow:6px 6px 0 var(--k); padding:20px 20px 22px; position:relative}
+  .gstep .n{position:absolute; top:-18px; left:16px; width:38px; height:38px; border-radius:50%; background:var(--y); border:3px solid var(--k); display:grid; place-items:center; font:800 16px "Bricolage Grotesque",sans-serif}
+  .gstep h3{font:800 19px/1.2 "Bricolage Grotesque",sans-serif; margin:12px 0 6px}
+  .gstep p{margin:0 0 10px; color:#2b2a25; font-size:15px}
+  .gstep p:last-child{margin-bottom:0}
+
+  .faq{margin-top:34px; display:grid; gap:12px}
+  details{background:#fff; border:3px solid var(--k); box-shadow:4px 4px 0 var(--k)}
+  summary{cursor:pointer; list-style:none; padding:14px 18px; font:700 15px "JetBrains Mono",monospace; display:flex; justify-content:space-between; gap:12px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+"; color:var(--r); font-size:20px; line-height:1}
+  details[open] summary{background:var(--y)}
+  details[open] summary::after{content:"\2212"}
+  details div{padding:14px 18px 16px; color:#2b2a25; border-top:3px solid var(--k)}
+  details p{margin:0 0 8px} details p:last-child{margin:0}
+
+  /* ---------- analyzer ---------- */
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:18px}
   @media (max-width:760px){ .two{grid-template-columns:1fr} }
-  textarea{
-    width:100%; min-height:240px; resize:vertical; padding:11px 12px;
-    font:400 14px/1.5 "IBM Plex Mono",monospace; color:var(--ink);
-    background:#fff; border:1px solid var(--ink); border-radius:2px; outline:none;
+  label{display:block; font:700 12px "JetBrains Mono",monospace; letter-spacing:.1em; text-transform:uppercase; margin:0 0 7px}
+  .field{margin-bottom:18px}
+  textarea, select, input{
+    width:100%; padding:12px; font:500 14px/1.5 "JetBrains Mono",monospace; color:var(--k);
+    background:var(--w); border:3px solid var(--k); border-radius:0;
   }
-  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px}
-  .step{background:var(--card); border:1px solid var(--rule); border-radius:4px; padding:20px; box-shadow:5px 5px 0 var(--rule); animation:rise .6s ease both}
-  .step:nth-child(2){animation-delay:.05s}.step:nth-child(3){animation-delay:.1s}
-  .step:nth-child(4){animation-delay:.15s}.step:nth-child(5){animation-delay:.2s}.step:nth-child(6){animation-delay:.25s}
-  .step .n{font:500 12px "IBM Plex Mono",monospace; color:var(--accent); letter-spacing:.1em}
-  .step code{display:block; font:500 18px "IBM Plex Mono",monospace; margin:6px 0 6px}
-  .step p{margin:0; color:var(--muted); font-size:15px}
-  .note2{margin-top:16px; font-size:14px; color:var(--muted)}
+  textarea{min-height:250px; resize:vertical}
+  textarea:focus, select:focus, input:focus{background:#fff9d6}
+  .actions{display:flex; flex-wrap:wrap; gap:14px; align-items:center}
+  .hint{font-size:14px; color:var(--g); margin:8px 0 0}
+  .actions .hint{margin:0}
+  #aStatus{min-height:24px; margin-top:16px; font:700 13px "JetBrains Mono",monospace}
+  #aStatus.ok{color:#1d6b2f} #aStatus.bad{color:var(--rd)}
+  .note2{margin-top:16px; font-size:14px; color:var(--g); max-width:60em}
 
-  /* analysis result */
-  #aStatus{min-height:22px; margin-top:14px; font:500 13px "IBM Plex Mono",monospace}
-  #aStatus.ok{color:var(--ok)} #aStatus.bad{color:var(--bad)}
-  #result{margin-top:18px; padding-top:18px; border-top:1px dashed var(--rule)}
+  #result{margin-top:20px; padding-top:20px; border-top:3px dashed var(--k)}
   #result[hidden]{display:none}
-  .scorebox{display:flex; align-items:center; gap:18px; margin-bottom:14px}
-  .score{font:700 54px/1 "Fraunces",serif}
-  .verdict{font-size:17px}
-  .rgrid{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  .scorebox{display:flex; align-items:center; gap:20px; flex-wrap:wrap}
+  .score{font:800 64px/1 "Bricolage Grotesque",sans-serif; background:var(--y); border:3px solid var(--k); padding:6px 14px; box-shadow:5px 5px 0 var(--k)}
+  .verdict{font-size:18px; font-weight:600; flex:1; min-width:220px}
+  .bar{height:16px; background:var(--k); margin:18px 0 20px; border:3px solid var(--k)}
+  .bar .fill{height:100%; background:var(--y)}
+  .bar .fill.low{background:var(--r)}
+  .rgrid{display:grid; grid-template-columns:1fr 1fr; gap:18px}
   @media (max-width:760px){ .rgrid{grid-template-columns:1fr} }
-  .rblock h3{font:500 12px "IBM Plex Mono",monospace; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); margin:0 0 6px}
-  .rblock ul{margin:0; padding-left:18px; color:var(--ink)}
-  .rblock li{margin-bottom:4px}
-  .rblock .none{color:var(--muted)}
+  .rblock{border:3px solid var(--k); padding:14px 16px; background:var(--w)}
+  .rblock h3{font:700 12px "JetBrains Mono",monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--rd); margin:0 0 8px}
+  .rblock ul{margin:0; padding-left:18px}
+  .rblock li{margin-bottom:5px}
+  .rblock .none{color:var(--g); margin:0}
 
-  footer{margin:56px 0 40px; padding-top:18px; border-top:1px dashed var(--rule); font-size:13.5px; color:var(--muted)}
+  /* ---------- workflow ---------- */
+  .wgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px}
+  .wstep{background:var(--k); color:var(--w); border:3px solid var(--k); box-shadow:6px 6px 0 var(--r); padding:20px; transition:transform .12s}
+  .wstep:hover{transform:translateY(-3px)}
+  .wstep .n{font:700 12px "JetBrains Mono",monospace; color:var(--r); letter-spacing:.1em}
+  .wstep code{display:block; font:700 22px "JetBrains Mono",monospace; color:var(--y); margin:6px 0}
+  .wstep p{margin:0; color:#e7e3d1; font-size:15px}
 
-  /* settings modal */
-  .overlay{position:fixed; inset:0; background:#1d1b1699; display:flex; align-items:flex-start; justify-content:center; padding:48px 16px; overflow:auto; z-index:10}
+  /* ---------- footer ---------- */
+  footer{margin-top:80px; background:var(--k); color:var(--w); border-top:6px solid var(--y)}
+  footer .wrap{padding-top:34px; padding-bottom:36px; display:grid; grid-template-columns:1.3fr 1fr; gap:28px}
+  @media (max-width:760px){ footer .wrap{grid-template-columns:1fr} }
+  footer h4{font:800 20px "Bricolage Grotesque",sans-serif; margin:0 0 8px; color:var(--y)}
+  footer p{margin:0 0 10px; font-size:14px; color:#dcd8c6}
+  footer a{color:var(--y)}
+  .legal{grid-column:1/-1; border-top:2px solid #ffffff33; padding-top:16px; font-size:13px; color:#b9b5a3}
+  .legal p{color:#b9b5a3}
+
+  /* ---------- settings modal ---------- */
+  .overlay{position:fixed; inset:0; background:#0e0e0eb3; display:flex; align-items:flex-start; justify-content:center; padding:40px 14px; overflow:auto; z-index:50}
   .overlay[hidden]{display:none}
-  .modal{width:100%; max-width:620px; background:var(--card); border:1px solid var(--rule); border-radius:4px; padding:26px; box-shadow:6px 6px 0 var(--rule); animation:rise .3s ease both}
-  .mhead{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px}
-  .mhead h2{font:700 30px "Fraunces",serif; margin:0}
-  .x{padding:6px 11px}
-  .lede2{color:var(--muted); margin:0 0 22px}
-  label{display:block; font:500 12px "IBM Plex Mono",monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0 0 6px}
-  .field{margin-bottom:20px}
-  select,input{
-    width:100%; padding:11px 12px; font:400 15px "IBM Plex Mono",monospace; color:var(--ink);
-    background:#fff; border:1px solid var(--ink); border-radius:2px; outline:none;
-  }
-  select:focus,input:focus,textarea:focus,button:focus-visible,.btn:focus-visible,a:focus-visible{box-shadow:0 0 0 3px #b8421f33; border-color:var(--accent); outline:none}
-  .row{display:flex; gap:8px}
-  .row input{flex:1}
-  .actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; align-items:center}
-  .hint{font-size:14px; color:var(--muted); margin:8px 0 0}
-  .actions .hint{margin:0 0 0 6px}
-  #status{min-height:22px; margin-top:16px; font:500 13px "IBM Plex Mono",monospace}
-  #status.ok{color:var(--ok)} #status.bad{color:var(--bad)}
-  .badge{display:inline-block; font:500 11px "IBM Plex Mono",monospace; padding:2px 8px; border:1px solid var(--rule); border-radius:20px; color:var(--muted); margin-left:8px; vertical-align:middle}
-  .badge.on{color:var(--ok); border-color:var(--ok)}
-  .note{margin-top:26px; padding-top:18px; border-top:1px dashed var(--rule); font-size:13.5px; color:var(--muted)}
-  .note b{color:var(--ink)}
+  .modal{width:100%; max-width:600px; background:var(--w); border:4px solid var(--k); box-shadow:10px 10px 0 var(--r); animation:pop .22s ease both}
+  @keyframes pop{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:none}}
+  .mhead{display:flex; align-items:center; justify-content:space-between; background:var(--y); border-bottom:4px solid var(--k); padding:14px 18px}
+  .mhead h2{font:800 26px "Bricolage Grotesque",sans-serif; margin:0}
+  .mbody{padding:20px 20px 22px}
+  .lede2{margin:0 0 20px; color:var(--g)}
+  .row{display:flex; gap:10px}
+  .row input{flex:1; min-width:0}
+  .badge{display:inline-block; font:700 11px "JetBrains Mono",monospace; padding:2px 8px; border:2px solid var(--k); margin-left:8px; vertical-align:middle; background:var(--w); text-transform:none; letter-spacing:0}
+  .badge.on{background:var(--k); color:var(--y)}
+  #status{min-height:24px; margin-top:16px; font:700 13px "JetBrains Mono",monospace}
+  #status.ok{color:#1d6b2f} #status.bad{color:var(--rd)}
+  .note{margin-top:22px; padding-top:16px; border-top:3px dashed var(--k); font-size:14px; color:var(--g)}
+  .note b{color:var(--k)}
+  @media (max-width:480px){ .row{flex-direction:column} .actions button{flex:1 1 auto} }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand">AI Job Assistant</div>
-    <nav>
-      <a class="link" href="#analyze">Fit analysis</a>
-      <a class="link" href="#workflow">Workflow</a>
-      <a class="link" href="https://github.com/GaneshTadi/AI-Job-Assistant" target="_blank" rel="noopener noreferrer">Repository</a>
-      <button type="button" class="icon" id="openSettings" aria-label="Settings" title="Settings" aria-haspopup="dialog">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-      </button>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="AI Job Assistant, home"><span class="logo">AJ</span><span>AI Job Assistant</span></a>
+    <nav class="links" aria-label="Sections">
+      <a href="#guide">Guide</a>
+      <a href="#analyze">Fit analysis</a>
+      <a href="#workflow">Workflow</a>
+      <a href="https://github.com/GaneshTadi/AI-Job-Assistant" target="_blank" rel="noopener noreferrer">Repo</a>
     </nav>
-  </header>
+    <button type="button" class="gear" id="openSettings" aria-label="Settings" title="Settings" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+    </button>
+  </div>
+</header>
 
+<main id="top">
   <section class="hero">
-    <div class="eyebrow">Built on Claude Code</div>
-    <h1>The job search that runs on your machine.</h1>
-    <p class="lede">An AI-powered job application framework. Fill in your profile, and let the assistant evaluate job postings, tailor your CV, write cover letters and prepare you for interviews.</p>
-    <div class="cta">
-      <a class="btn primary" href="#analyze">Analyze a job posting</a>
-      <a class="btn" href="https://github.com/GaneshTadi/AI-Job-Assistant/blob/master/SETUP.md" target="_blank" rel="noopener noreferrer">Setup guide</a>
-      <a class="btn" href="https://github.com/GaneshTadi/AI-Job-Assistant#readme" target="_blank" rel="noopener noreferrer">Read the README</a>
-    </div>
-    <div class="chips" id="chips" aria-label="Saved keys"></div>
-  </section>
-
-  <section id="analyze">
-    <h2 class="sec">Job fit analysis</h2>
-    <p class="sub">Paste a job posting and a short summary of your background. Gemini scores how well they match.</p>
-    <div class="panel">
-      <div class="two">
-        <div class="field">
-          <label for="posting">Job posting</label>
-          <textarea id="posting" maxlength="20000" placeholder="Paste the full job description"></textarea>
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Open source · MIT licensed</span>
+        <h1>The job search that runs on <em>your machine.</em></h1>
+        <p class="lede">An AI-powered job application framework. Check how well a posting fits your background, then use the step-by-step workflow to tailor your CV, write cover letters and prepare for interviews.</p>
+        <div class="cta">
+          <a class="btn primary" href="#analyze">Analyze a job posting</a>
+          <a class="btn ghost" href="#guide">How it works</a>
         </div>
-        <div class="field">
-          <label for="profile">Your background</label>
-          <textarea id="profile" maxlength="20000" placeholder="Paste your CV text or a short summary: roles, skills, years of experience, location, work authorization"></textarea>
+        <div class="chips" id="chips" aria-label="Saved keys"></div>
+      </div>
+      <aside class="demo" aria-label="Example of a result">
+        <span class="tag">Example result</span>
+        <div class="big">82<small>/100</small></div>
+        <p>Strong match with one gap.</p>
+        <ul>
+          <li><b>Strength</b> 5 years of Python backend work</li>
+          <li><b>Gap</b> No cloud certification listed</li>
+          <li><b>Next</b> Mention your API projects first</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <div class="strip" aria-hidden="true">
+    <div class="track">
+      <span>/setup &nbsp;→&nbsp; /scrape &nbsp;→&nbsp; /rank &nbsp;→&nbsp; /apply &nbsp;→&nbsp; /interview &nbsp;→&nbsp; /outcome &nbsp;→&nbsp; /setup &nbsp;→&nbsp; /scrape &nbsp;→&nbsp; /rank &nbsp;→&nbsp; /apply &nbsp;→&nbsp; /interview &nbsp;→&nbsp; /outcome &nbsp;→&nbsp;&nbsp;</span>
+      <span>/setup &nbsp;→&nbsp; /scrape &nbsp;→&nbsp; /rank &nbsp;→&nbsp; /apply &nbsp;→&nbsp; /interview &nbsp;→&nbsp; /outcome &nbsp;→&nbsp; /setup &nbsp;→&nbsp; /scrape &nbsp;→&nbsp; /rank &nbsp;→&nbsp; /apply &nbsp;→&nbsp; /interview &nbsp;→&nbsp; /outcome &nbsp;→&nbsp;&nbsp;</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+
+    <section class="s" id="guide">
+      <div class="kicker">User guide</div>
+      <h2 class="sec">How to use this app</h2>
+      <p class="sub">Six steps from an empty page to a fit score. It takes about two minutes the first time.</p>
+      <div class="steps">
+        <article class="gstep"><span class="n">1</span><h3>Open Settings</h3><p>Click the gear icon at the top right. Settings stay hidden until you open them.</p><p><button type="button" class="sm" id="guideOpen">Open Settings</button></p></article>
+        <article class="gstep"><span class="n">2</span><h3>Add your Gemini key</h3><p>Choose <b>Google Gemini API key</b>, use <b>Generate one here</b> to create a key in Google AI Studio (a free tier may be available), paste it, then press <b>Save</b> and <b>Test token</b>.</p></article>
+        <article class="gstep"><span class="n">3</span><h3>Paste the job posting</h3><p>Copy the full job description into the <b>Job posting</b> box. The more complete it is, the better the result.</p></article>
+        <article class="gstep"><span class="n">4</span><h3>Add your background</h3><p>Paste your CV text or a short summary: roles, skills, years of experience, location and work authorization. Leave out ID numbers and your full home address.</p></article>
+        <article class="gstep"><span class="n">5</span><h3>Press Analyze fit</h3><p>You get a score out of 100, a one-line verdict, strengths, gaps, red flags and next steps. Use <b>Clear</b> to start over.</p></article>
+        <article class="gstep"><span class="n">6</span><h3>Go further</h3><p>Tailored CVs, cover letters and interview prep come from the commands in the workflow below. They run in Claude Code on your own computer. Follow the <a href="https://github.com/GaneshTadi/AI-Job-Assistant/blob/master/SETUP.md" target="_blank" rel="noopener noreferrer">setup guide</a>, and use a private copy of the repo for your real profile.</p></article>
+      </div>
+
+      <div class="faq">
+        <details>
+          <summary>Where is my key stored?</summary>
+          <div><p>In this browser's local storage, for this site only. There is no server or database behind this page. The key is only sent to the provider you chose, when you press Test token or Analyze fit. Clear it in Settings at any time.</p></div>
+        </details>
+        <details>
+          <summary>Is my job posting or CV saved?</summary>
+          <div><p>This page does not save them. The text is sent to Google's Gemini API to produce the analysis, so Google's own terms apply to it. Do not paste anything you are not comfortable sharing with that service.</p></div>
+        </details>
+        <details>
+          <summary>How accurate is the score?</summary>
+          <div><p>It is an automated estimate based only on the text you paste. Use it to decide where to look first, and check the details yourself before you apply.</p></div>
+        </details>
+        <details>
+          <summary>Something went wrong. What now?</summary>
+          <div>
+            <p><b>Key rejected:</b> check or re-create it in Settings.</p>
+            <p><b>Quota or rate limit:</b> wait a minute and try again.</p>
+            <p><b>Timed out or odd answer:</b> try again, or shorten the text.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Does it work on my phone?</summary>
+          <div><p>Yes. The layout adapts to small screens, and your key is kept in that phone's browser only.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="s" id="analyze">
+      <div class="kicker">Try it</div>
+      <h2 class="sec">Job fit analysis</h2>
+      <p class="sub">Paste a job posting and a summary of your background. Gemini scores how well they match.</p>
+      <div class="card">
+        <div class="two">
+          <div class="field">
+            <label for="posting">Job posting</label>
+            <textarea id="posting" maxlength="20000" placeholder="Paste the full job description"></textarea>
+          </div>
+          <div class="field">
+            <label for="profile">Your background</label>
+            <textarea id="profile" maxlength="20000" placeholder="Paste your CV text or a short summary: roles, skills, years of experience, location, work authorization"></textarea>
+          </div>
         </div>
+        <div class="actions">
+          <button type="button" class="primary" id="analyzeBtn">Analyze fit</button>
+          <button type="button" id="resetBtn">Clear</button>
+          <span class="hint" id="keyState"></span>
+        </div>
+        <div id="aStatus" role="status" aria-live="polite"></div>
+        <div id="result" hidden></div>
       </div>
-      <div class="actions">
-        <button type="button" class="primary" id="analyzeBtn">Analyze fit</button>
-        <button type="button" id="resetBtn">Clear</button>
-        <span class="hint" id="keyState"></span>
+      <p class="note2">Your posting and background are sent to Google's Gemini API using your own key, and nowhere else. They are not saved. This is an automated estimate, so check the details yourself before you apply.</p>
+    </section>
+
+    <section class="s" id="workflow">
+      <div class="kicker">The framework</div>
+      <h2 class="sec">Six commands, start to finish</h2>
+      <p class="sub">From an empty profile to a tracked result. These commands run inside Claude Code on your own computer.</p>
+      <div class="wgrid">
+        <article class="wstep"><span class="n">01</span><code>/setup</code><p>Builds your profile.</p></article>
+        <article class="wstep"><span class="n">02</span><code>/scrape</code><p>Finds new postings.</p></article>
+        <article class="wstep"><span class="n">03</span><code>/rank</code><p>Shortlists the fits.</p></article>
+        <article class="wstep"><span class="n">04</span><code>/apply</code><p>Tailors a CV and cover letter. It drafts only and never submits.</p></article>
+        <article class="wstep"><span class="n">05</span><code>/interview</code><p>Preps every round.</p></article>
+        <article class="wstep"><span class="n">06</span><code>/outcome</code><p>Tracks each result.</p></article>
       </div>
-      <div id="aStatus" role="status" aria-live="polite"></div>
-      <div id="result" hidden></div>
-    </div>
-    <p class="note2">Your posting and background are sent to Google's Gemini API using your own key, and nowhere else. They are not saved. This is an automated estimate, so check the details yourself before you apply.</p>
-  </section>
+    </section>
+  </div>
+</main>
 
-  <section id="workflow">
-    <h2 class="sec">Six commands, start to finish</h2>
-    <p class="sub">From an empty profile to a tracked result.</p>
-    <div class="grid">
-      <article class="step"><span class="n">01</span><code>/setup</code><p>Builds your profile.</p></article>
-      <article class="step"><span class="n">02</span><code>/scrape</code><p>Finds new postings.</p></article>
-      <article class="step"><span class="n">03</span><code>/rank</code><p>Shortlists the fits.</p></article>
-      <article class="step"><span class="n">04</span><code>/apply</code><p>Tailors a CV and cover letter. It drafts only and never submits.</p></article>
-      <article class="step"><span class="n">05</span><code>/interview</code><p>Preps every round.</p></article>
-      <article class="step"><span class="n">06</span><code>/outcome</code><p>Tracks each result.</p></article>
+<footer>
+  <div class="wrap">
+    <div>
+      <h4>Website by Ganesh Tadi</h4>
+      <p>A browser front end for the AI Job Assistant, built and maintained by <a href="https://github.com/GaneshTadi" target="_blank" rel="noopener noreferrer">Ganesh Tadi</a>.</p>
+      <p>Based on the open-source <a href="https://github.com/ai-job-search-dev/ai-job-search" target="_blank" rel="noopener noreferrer">ai-job-search-dev/ai-job-search</a> framework, released under the MIT License.</p>
     </div>
-    <p class="note2">These commands run inside Claude Code on your own computer. Keys you save under Settings stay in this browser only.</p>
-  </section>
-
-  <footer>
-    Open-source framework, MIT licensed. Based on
-    <a href="https://github.com/ai-job-search-dev/ai-job-search" target="_blank" rel="noopener noreferrer">ai-job-search-dev/ai-job-search</a>.
-    Independent project, not affiliated with Anthropic or Google.
-  </footer>
-</div>
+    <div>
+      <h4>Links</h4>
+      <p><a href="https://github.com/GaneshTadi/AI-Job-Assistant" target="_blank" rel="noopener noreferrer">Source code</a><br>
+      <a href="https://github.com/GaneshTadi/AI-Job-Assistant/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a><br>
+      <a href="https://github.com/GaneshTadi/AI-Job-Assistant/blob/master/SETUP.md" target="_blank" rel="noopener noreferrer">Setup guide</a></p>
+    </div>
+    <div class="legal">
+      <p>Framework copyright (c) 2026 Mads Lorentzen and ai-job-search contributors, MIT License.</p>
+      <p>This is an independent open-source project. It is not affiliated with, endorsed by or sponsored by Anthropic or Google. Claude is a trademark of Anthropic. Gemini is a trademark of Google. Both are named only to describe what this project works with.</p>
+    </div>
+  </div>
+</footer>
 
 <div class="overlay" id="overlay" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="mhead">
       <h2 id="settingsTitle">Settings</h2>
-      <button type="button" class="x" id="closeSettings" aria-label="Close settings">Close</button>
+      <button type="button" class="sm" id="closeSettings" aria-label="Close settings">Close</button>
     </div>
-    <p class="lede2">Bring your own token. It stays in this browser and is never sent to our servers, because there are none.</p>
+    <div class="mbody">
+      <p class="lede2">Bring your own token. It stays in this browser and is never sent to our servers, because there are none.</p>
 
-    <div class="field">
-      <label for="provider">Token provider <span id="badge" class="badge">not saved</span></label>
-      <select id="provider"></select>
-      <p class="hint">No token yet? <a id="genLink" href="#" target="_blank" rel="noopener noreferrer">Generate one here</a>, then paste it below.</p>
-    </div>
-
-    <div class="field">
-      <label for="token">Token</label>
-      <div class="row">
-        <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your token">
-        <button type="button" id="toggle">Show</button>
+      <div class="field">
+        <label for="provider">Token provider <span id="badge" class="badge">not saved</span></label>
+        <select id="provider"></select>
+        <p class="hint">No token yet? <a id="genLink" href="#" target="_blank" rel="noopener noreferrer">Generate one here</a>, then paste it below.</p>
       </div>
-    </div>
 
-    <div class="actions">
-      <button type="button" class="primary" id="save">Save</button>
-      <button type="button" id="test">Test token</button>
-      <button type="button" id="clear">Clear</button>
-    </div>
-    <div id="status" role="status" aria-live="polite"></div>
+      <div class="field">
+        <label for="token">Token</label>
+        <div class="row">
+          <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your token">
+          <button type="button" id="toggle">Show</button>
+        </div>
+      </div>
 
-    <div class="note">
-      <b>Where is it stored?</b> In your browser's <code>localStorage</code> for this site only. It is read back and
-      filled in automatically on your next visit. Clearing it, or clearing site data, removes it.
-      Use a token with the fewest permissions you can, and rotate it if you share this computer.
+      <div class="actions">
+        <button type="button" class="primary" id="save">Save</button>
+        <button type="button" id="test">Test token</button>
+        <button type="button" id="clear">Clear</button>
+      </div>
+      <div id="status" role="status" aria-live="polite"></div>
+
+      <div class="note">
+        <b>Where is it stored?</b> In your browser's <code>localStorage</code> for this site only. It is read back and
+        filled in automatically on your next visit. Clearing it, or clearing site data, removes it.
+        Use a token with the fewest permissions you can, and rotate it if you share this computer.
+      </div>
     </div>
   </div>
 </div>
@@ -334,7 +483,7 @@
 
   sel.addEventListener("change", function () { store.set(LAST, sel.value); refresh(); });
 
-  // Settings: hidden until the gear icon is clicked.
+  // Settings: hidden until the gear icon (or the guide button) is clicked.
   function openSettings() {
     overlay.hidden = false;
     document.body.style.overflow = "hidden";
@@ -346,6 +495,7 @@
     opener.focus();
   }
   opener.addEventListener("click", openSettings);
+  $("guideOpen").addEventListener("click", openSettings);
   $("closeSettings").addEventListener("click", closeSettings);
   overlay.addEventListener("click", function (e) { if (e.target === overlay) { closeSettings(); } });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !overlay.hidden) { closeSettings(); } });
@@ -516,6 +666,13 @@
     top.appendChild(s);
     top.appendChild(v);
     resultEl.appendChild(top);
+    var bar = document.createElement("div");
+    bar.className = "bar";
+    var fill = document.createElement("div");
+    fill.className = score < 40 ? "fill low" : "fill";
+    fill.style.width = score + "%";
+    bar.appendChild(fill);
+    resultEl.appendChild(bar);
     var g = document.createElement("div");
     g.className = "rgrid";
     g.appendChild(block("Strengths", asList(r.strengths), "None listed."));
