@@ -1347,6 +1347,48 @@ class Bypasses(GuardFixture):
             with self.subTest(style=style):
                 self.assert_hidden(f"<p>Real.</p><span style='{style}'>SECRET</span>", "SECRET")
 
+    def test_text_in_the_background_colour_is_hidden(self):
+        # #785: white on white (contrast under 1.25 against an inline
+        # background, on the element or an ancestor) reached the cleaned text.
+        pages = [
+            "<div style='background:#fff'><p>Real.</p><p style='color:#fefefe'>SECRET</p></div>",
+            "<p>Real.</p><p style='color:white;background-color:white'>SECRET</p>",
+            "<div style='background: rgb(255, 255, 255)'><p>Real.</p><span style='color: #f4f4f4 !important'>SECRET</span></div>",
+            "<div style='color:#111'><p>Real.</p><span style='background:#000'>SECRET</span></div>",
+            "<div style='background:#000;color:#fff'><p>Real.</p><p style='color:rgba(10,10,10,1)'>SECRET</p></div>",
+            "<div style='background:#fff'><p>Real.</p><p style='background:transparent;color:#fff'>SECRET</p></div>",
+            "<div style='background:#000'><p>Real.</p><p style='color:#fff;background-color:currentColor'>SECRET</p></div>",
+            "<div style='background-image:url(x.png);background:#fff'><p>Real.</p><p style='color:#fff'>SECRET</p></div>",
+        ]
+        for page in pages:
+            with self.subTest(page=page):
+                self.assert_hidden(page, "SECRET")
+        code, out, err = self.run_main("--html", "--json", stdin_text=pages[0] + "<p>After.</p>")
+        self.assertIn("After.", self.text_of(out))
+
+    def test_readable_or_unknown_contrast_stays_visible(self):
+        pages = [
+            "<div style='background:#fff'><p style='color:#333'>Python and SQL</p></div>",
+            "<p style='color:#fff'>Python and SQL</p>",  # background set by the page's stylesheet
+            "<div style='background:#fff url(bg.png)'><p style='color:#fff'>Python and SQL</p></div>",
+            "<div style='background:#000;color:#fff'><p style='background:#fff;color:red'>Python and SQL</p></div>",
+            "<div style='background:#fff'><p style='color:rgba(255,255,255,0.5)'>Python and SQL</p></div>",
+            "<div style='background:#fff'><p style='background:#000;color:#fff'>Python and SQL</p></div>",
+            "<div style='background:#000'><p style='background:inherit;color:#fff'>Python and SQL</p></div>",
+            "<div style='background-color:#fff;background-image:linear-gradient(#000,#000)'><p style='color:#fff'>Python and SQL</p></div>",
+            # a child that sets readable colours inside a faint container
+            "<div style='background:#fff;color:#fff'><p style='color:#000'>Python and SQL</p></div>",
+        ]
+        for page in pages:
+            with self.subTest(page=page):
+                code, out, err = self.run_main("--html", "--json", stdin_text=page)
+                self.assertIn("Python and SQL", self.text_of(out), page)
+                self.assertEqual(self.findings_of(out)["hidden_blocks"], [], page)
+        code, out, err = self.run_main("--html", "--json", stdin_text=(
+            "<div style='background:#fff;color:#fff'>SECRET<p style='color:#000'>Python and SQL</p>SECRET</div>"))
+        self.assertIn("Python and SQL", self.text_of(out))
+        self.assertNotIn("SECRET", self.text_of(out))
+
     def test_entity_encoded_and_comment_broken_style_values_still_hide(self):
         # A browser decodes the attribute and ignores /**/ inside a declaration
         # before it parses the CSS; the regex saw neither and showed the text
